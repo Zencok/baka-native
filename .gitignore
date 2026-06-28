@@ -1,0 +1,8 @@
+build/
+*.node
+*.exp
+*.lib
+*.pdb
+*.iobj
+*.ipdb
+.DS_Store
