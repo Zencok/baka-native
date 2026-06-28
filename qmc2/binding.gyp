@@ -24,7 +24,6 @@
           "msvs_settings": {
             "VCCLCompilerTool": {
               "ExceptionHandling": 0,
-              "LanguageStandard": "stdcpp17",
               "AdditionalOptions": ["/utf-8"]
             }
           }
