@@ -25,7 +25,10 @@ const buildDir = path.join(moduleRoot, "deps-build");
 const stampPath = path.join(depsDir, ".taglib-build-stamp");
 const resolvedMetaPath = path.join(thirdPartyDir, ".resolved.json");
 
-const BUILD_FLAGS = "static-nozlib-mt-rtti";
+// PIC is required on Linux/macOS so libtag.a can be linked into a shared .node.
+const BUILD_FLAGS = process.platform === "win32"
+    ? "static-nozlib-mt-rtti"
+    : "static-nozlib-pic-rtti";
 const resolveOnly = process.argv.includes("--resolve-only");
 
 function log(message) {
@@ -425,6 +428,13 @@ function cmakeConfigureAndBuild(cmake, sourceDir, stampValue) {
             "-A", "x64",
             "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
             "-DCMAKE_CXX_FLAGS=/EHsc /GR /MT",
+        );
+    } else {
+        // node-gyp produces a shared module; static TagLib must be PIC.
+        commonArgs.push(
+            "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+            "-DCMAKE_CXX_FLAGS=-fPIC -fexceptions -frtti",
+            "-DCMAKE_C_FLAGS=-fPIC",
         );
     }
     execFileSync(cmake, commonArgs, {
