@@ -1,13 +1,15 @@
 /**
- * N-API binding for TagLib 2.3.1 — unified audio tag read/write.
+ * N-API binding for TagLib (version from linked library) — unified audio tag read/write.
  *
  * Exports:
  *   readTags(filePath, options?) → object
  *   writeTags(filePath, tags) → void
+ *   taglibVersion → string (e.g. "2.3.1")
  */
 
 #include <napi.h>
 
+#include <taglib.h>
 #include <fileref.h>
 #include <tfile.h>
 #include <tpropertymap.h>
@@ -23,6 +25,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -555,10 +558,19 @@ Napi::Value WriteTags(const Napi::CallbackInfo &info) {
     }
 }
 
+std::string LinkedTaglibVersion() {
+    std::ostringstream out;
+    out << TAGLIB_MAJOR_VERSION << "." << TAGLIB_MINOR_VERSION;
+    if (TAGLIB_PATCH_VERSION != 0) {
+        out << "." << TAGLIB_PATCH_VERSION;
+    }
+    return out.str();
+}
+
 Napi::Object Init(Napi::Env env, Napi::Object exports) {
     exports.Set("readTags", Napi::Function::New(env, ReadTags));
     exports.Set("writeTags", Napi::Function::New(env, WriteTags));
-    exports.Set("taglibVersion", Napi::String::New(env, "2.3.1"));
+    exports.Set("taglibVersion", Napi::String::New(env, LinkedTaglibVersion()));
     return exports;
 }
 

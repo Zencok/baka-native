@@ -6,12 +6,20 @@ env:
   NODE_VERSION: "24.15.0"
   ELECTRON_VERSION: "43.2.0"
   NATIVE_MODULES: "qmc2,ence,taglib"
+  # Always resolve TagLib from GitHub releases/latest unless overridden at dispatch.
+  TAGLIB_VERSION: "latest"
 
 on:
   push:
     tags:
       - "native-*"
   workflow_dispatch:
+    inputs:
+      taglib_version:
+        description: "TagLib version (latest or e.g. 2.3.1)"
+        required: false
+        default: "latest"
+        type: string
 
 jobs:
   build:
@@ -37,6 +45,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
+    env:
+      # workflow_dispatch can override; tag push always uses latest.
+      TAGLIB_VERSION: ${{ github.event.inputs.taglib_version || 'latest' }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
         with:
@@ -65,10 +76,68 @@ jobs:
       - name: Install npm deps
         run: npm ci
 
+      - name: Resolve TagLib version (latest by default)
+        id: taglib
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAGLIB_VERSION: ${{ env.TAGLIB_VERSION }}
+        run: |
+          set -euo pipefail
+          meta="$(node taglib/prepare.cjs --resolve-only)"
+          echo "$meta"
+          version="$(node -e "const m=JSON.parse(process.argv[1]); process.stdout.write(m.version)" "$meta")"
+          stamp="$(node -e "const m=JSON.parse(process.argv[1]); process.stdout.write(m.stamp)" "$meta")"
+          tarball="$(node -e "const m=JSON.parse(process.argv[1]); process.stdout.write(m.tarball)" "$meta")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+          echo "TAGLIB_RESOLVED_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Resolved TagLib $version (stamp=$stamp)"
+
+      - name: Resolve node-gyp cache directory
+        id: gypcache
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            echo "dir=${LOCALAPPDATA}/node-gyp/Cache" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=${HOME}/.cache/node-gyp" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache TagLib source tarball
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: taglib/third_party/${{ steps.taglib.outputs.tarball }}
+          key: taglib-src-${{ steps.taglib.outputs.version }}-v1
+          restore-keys: |
+            taglib-src-${{ steps.taglib.outputs.version }}-
+
+      - name: Cache TagLib static install
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: taglib/deps
+          key: taglib-deps-${{ matrix.asset_suffix }}-${{ steps.taglib.outputs.stamp }}-v1
+          restore-keys: |
+            taglib-deps-${{ matrix.asset_suffix }}-${{ steps.taglib.outputs.stamp }}-
+
+      - name: Cache Electron headers (node-gyp)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ steps.gypcache.outputs.dir }}
+          key: node-gyp-electron-${{ env.ELECTRON_VERSION }}-${{ matrix.asset_suffix }}-v1
+          restore-keys: |
+            node-gyp-electron-${{ env.ELECTRON_VERSION }}-${{ matrix.asset_suffix }}-
+            node-gyp-electron-${{ env.ELECTRON_VERSION }}-
+
       - name: Build modules
         env:
           ELECTRON_VERSION: ${{ env.ELECTRON_VERSION }}
           NATIVE_MODULES: ${{ env.NATIVE_MODULES }}
+          # Pin the already-resolved version for prepare/build (avoid re-hitting latest mid-job).
+          TAGLIB_VERSION: ${{ steps.taglib.outputs.version }}
+          TAGLIB_RESOLVED_VERSION: ${{ steps.taglib.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run build
 
       - name: Smoke under Electron ABI
@@ -81,6 +150,7 @@ jobs:
           ELECTRON_VERSION: ${{ env.ELECTRON_VERSION }}
           NATIVE_PLATFORM_KEY: ${{ matrix.asset_suffix }}
           NATIVE_MODULES: ${{ env.NATIVE_MODULES }}
+          TAGLIB_RESOLVED_VERSION: ${{ steps.taglib.outputs.version }}
         run: npm run package:platform
 
       - name: Upload platform assets
@@ -118,7 +188,6 @@ jobs:
         run: |
           mkdir -p release-assets
           find release-assets -type f \( -name 'fragment-*.json' -o -name 'baka-native-*' \) -print
-          # download-artifact may nest by artifact name; flatten one level
           shopt -s nullglob
           for dir in release-assets/native-*; do
             if [ -d "$dir" ]; then

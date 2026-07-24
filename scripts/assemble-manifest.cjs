@@ -58,6 +58,7 @@ function main() {
     );
 
     const platforms = {};
+    let taglibVersion = readArg("taglib", process.env.TAGLIB_RESOLVED_VERSION || "");
     for (const target of requiredTargets) {
         const fragmentPath = path.join(fragmentsDir, `fragment-${target}.json`);
         assert(fs.existsSync(fragmentPath), `missing fragment: ${fragmentPath}`);
@@ -70,6 +71,16 @@ function main() {
         for (const mod of requiredModules) {
             assert(fragment.modules?.[mod]?.sha256, `missing module ${mod} in ${target}`);
         }
+        if (fragment.taglib) {
+            if (!taglibVersion) {
+                taglibVersion = String(fragment.taglib);
+            } else {
+                assert(
+                    String(fragment.taglib) === String(taglibVersion),
+                    `taglib version mismatch on ${target}: ${fragment.taglib} != ${taglibVersion}`,
+                );
+            }
+        }
         platforms[target] = {
             url: `https://github.com/${repository}/releases/download/${release}/${fragment.archive.file}`,
             sha256: fragment.archive.sha256,
@@ -79,6 +90,7 @@ function main() {
             modules: fragment.modules,
         };
     }
+    assert(taglibVersion, "taglib version missing from fragments / env");
 
     const manifest = {
         schemaVersion: 1,
@@ -87,7 +99,8 @@ function main() {
         release,
         repository,
         electron: electronVersion,
-        taglib: "2.3.1",
+        taglib: taglibVersion,
+        taglibPolicy: "latest-at-build",
         modules: requiredModules,
         sourceCommit: gitSha(),
         license: "AGPL-3.0-only",

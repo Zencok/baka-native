@@ -18,6 +18,24 @@ const requiredModules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib")
 const electronVersion = process.env.ELECTRON_VERSION
     || require(path.join(root, "package.json")).devDependencies.electron.replace(/^[^\d]*/, "");
 
+function readTaglibVersion() {
+    if (process.env.TAGLIB_VERSION && process.env.TAGLIB_VERSION !== "latest") {
+        return process.env.TAGLIB_VERSION.replace(/^v/i, "");
+    }
+    const resolvedPath = path.join(root, "taglib", "third_party", ".resolved.json");
+    if (fs.existsSync(resolvedPath)) {
+        try {
+            const meta = JSON.parse(fs.readFileSync(resolvedPath, "utf8"));
+            if (meta.version) {
+                return String(meta.version);
+            }
+        } catch {
+            // fall through
+        }
+    }
+    return process.env.TAGLIB_RESOLVED_VERSION || null;
+}
+
 function assert(condition, message) {
     if (!condition) {
         throw new Error(message);
@@ -104,9 +122,11 @@ function main() {
         };
     }
 
+    const taglibVersion = readTaglibVersion();
     const fragment = {
         platform: platformKey,
         electron: electronVersion,
+        taglib: taglibVersion,
         nodeModuleVersion: process.versions.modules,
         napi: process.versions.napi || null,
         archive: {

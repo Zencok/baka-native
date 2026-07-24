@@ -6,7 +6,7 @@
 |------|------|
 | `qmc2` | QQ 音乐 QMC2 流解密 |
 | `ence` | CENC / AES-CTR M4A 流解密 |
-| `taglib` | **TagLib 2.3.1** 统一读写音轨标签 / 歌词 / 封面 |
+| `taglib` | **TagLib（默认 latest）** 统一读写音轨标签 / 歌词 / 封面 |
 
 ## 分发模型（对齐 mpv-libre-runtime）
 
@@ -31,7 +31,7 @@ npm run package:platform   # -> release-assets/
 
 - Node `24.15.0`+
 - Python 3.x + 平台 C++ 工具链
-- `taglib` 另需 **CMake**（`prepare.cjs` 会拉 TagLib **v2.3.1** 源码并静态编译）
+- `taglib` 另需 **CMake**（`prepare.cjs` 默认查询 GitHub **releases/latest**，下载并静态编译）
 
 可选环境变量：
 
@@ -39,6 +39,7 @@ npm run package:platform   # -> release-assets/
 |------|------|
 | `ELECTRON_VERSION` | 默认 `43.2.0` |
 | `CMAKE` | cmake 可执行文件路径 |
+| `TAGLIB_VERSION` | 默认 `latest`；可钉死如 `2.3.1` |
 | `TAGLIB_SOURCE_URL` | 覆盖 TagLib 源码包 URL |
 | `TAGLIB_SHA256` | 可选校验 |
 
