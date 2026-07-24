@@ -32,7 +32,9 @@ const BUILD_FLAGS = process.platform === "win32"
 const resolveOnly = process.argv.includes("--resolve-only");
 
 function log(message) {
-    console.log(`[prepare-taglib] ${message}`);
+    // Keep diagnostics on stderr so --resolve-only can emit pure JSON on stdout
+    // for CI (GITHUB_OUTPUT parsing).
+    console.error(`[prepare-taglib] ${message}`);
 }
 
 function authHeaders(extra = {}) {
