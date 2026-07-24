@@ -14,9 +14,13 @@
         "NAPI_VERSION=9",
         "TAGLIB_STATIC"
       ],
-      "cflags!": ["-fno-exceptions"],
-      "cflags_cc!": ["-fno-exceptions"],
-      "cflags_cc": ["-std=c++17"],
+      "cflags!": ["-fno-exceptions", "-fno-rtti"],
+      "cflags_cc!": ["-fno-exceptions", "-fno-rtti"],
+      "cflags_cc": [
+        "-std=c++17",
+        "-fexceptions",
+        "-frtti"
+      ],
       "conditions": [
         ["OS=='win'", {
           "libraries": [
@@ -43,10 +47,13 @@
           ],
           "xcode_settings": {
             "GCC_ENABLE_CPP_EXCEPTIONS": "YES",
+            "GCC_ENABLE_CPP_RTTI": "YES",
             "CLANG_CXX_LANGUAGE_STANDARD": "c++17",
             "MACOSX_DEPLOYMENT_TARGET": "11.0",
             "OTHER_CPLUSPLUSFLAGS": [
-              "-fexceptions"
+              "-fexceptions",
+              "-frtti",
+              "-std=c++17"
             ]
           }
         }],
@@ -56,7 +63,8 @@
           ],
           "cflags_cc": [
             "-std=c++17",
-            "-fexceptions"
+            "-fexceptions",
+            "-frtti"
           ],
           "ldflags": [
             "-Wl,--exclude-libs,ALL"
