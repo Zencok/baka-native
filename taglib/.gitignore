@@ -1,0 +1,10 @@
+build/
+deps/
+third_party/
+*.node
+*.exp
+*.lib
+*.pdb
+*.iobj
+*.ipdb
+.DS_Store

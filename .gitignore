@@ -1,4 +1,10 @@
-build/
+node_modules/
+dist/
+release-assets/
+**/build/
+**/deps/
+**/deps-build/
+**/third_party/
 *.node
 *.exp
 *.lib

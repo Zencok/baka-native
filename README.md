@@ -1,23 +1,65 @@
-# BakaMusic Native Modules
+# BakaMusic Native Modules (`baka-native`)
 
-`native/` 是被主仓库忽略的私有源码 checkout，仅在重建原生模块时需要。目录下每个带 `binding.gyp` 的一级子目录都会被 `scripts/build-native.js` 发现；当前发布要求：
+私有仓库：为 [BakaMusic](https://github.com/Zencok/BakaMusic) 提供 **N-API 预构建** 模块。
+
+| 模块 | 作用 |
+|------|------|
+| `qmc2` | QQ 音乐 QMC2 流解密 |
+| `ence` | CENC / AES-CTR M4A 流解密 |
+| `taglib` | **TagLib 2.3.1** 统一读写音轨标签 / 歌词 / 封面 |
+
+## 分发模型（对齐 mpv-libre-runtime）
+
+1. 本仓库 CI 按平台矩阵编译（**Electron 43.2.0 headers**）
+2. 产出 `baka-native-<platform-arch>.{7z,tar.xz,zip}` + `fragment-*.json`
+3. tag `native-*` 时组装 `native-manifest-v1.json` 并发布 GitHub Release
+4. **主仓只下载并校验产物**，不再在应用 CI 里编 C++/TagLib
+
+主仓清单：`BakaMusic/scripts/native-modules-manifest.json`  
+主仓安装：`npm run native:install`
+
+## 本地构建
+
+```bash
+npm ci
+npm run build              # -> dist/<platform-arch>/*.node
+node scripts/smoke.cjs --electron
+npm run package:platform   # -> release-assets/
+```
+
+依赖：
+
+- Node `24.15.0`+
+- Python 3.x + 平台 C++ 工具链
+- `taglib` 另需 **CMake**（`prepare.cjs` 会拉 TagLib **v2.3.1** 源码并静态编译）
+
+可选环境变量：
+
+| 变量 | 含义 |
+|------|------|
+| `ELECTRON_VERSION` | 默认 `43.2.0` |
+| `CMAKE` | cmake 可执行文件路径 |
+| `TAGLIB_SOURCE_URL` | 覆盖 TagLib 源码包 URL |
+| `TAGLIB_SHA256` | 可选校验 |
+
+## 发布
+
+```bash
+git tag native-electron-43.2.0-<shortsha>
+git push origin native-electron-43.2.0-<shortsha>
+```
+
+Actions 会构建五平台、上传 Release，并附带 `native-manifest-v1.json`。  
+主仓随后运行 `npm run native:update-manifest`（或手改清单）锁定该 release。
+
+## 模块布局
 
 ```text
-native/
-├── qmc2/
-└── ence/
+qmc2/          binding.gyp + src
+ence/          binding.gyp + src
+taglib/        binding.gyp + src + prepare.cjs
+scripts/       build-all / package-platform / assemble-manifest / smoke
+.github/workflows/build-release.yml
 ```
 
-构建：
-
-```bash
-npm run build:native
-```
-
-脚本使用项目固定的 `node-gyp` 编译模块，将 `build/Release/*.node` 复制到 `res/.service/native/`，随后执行导出与平台/架构 smoke。检查已跟踪运行时模块可单独运行：
-
-```bash
-npm run smoke:native
-```
-
-`native/*/build/` 是本地生成物，不进入主仓库。CI 会把固定 revision 的 native 源码 checkout 到此目录后再构建。
+`build/`、`deps/`、`third_party/`、`dist/`、`release-assets/` 均为本地/CI 生成物，不进 git。

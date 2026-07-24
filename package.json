@@ -1,0 +1,20 @@
+{
+  "name": "baka-native",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Prebuilt N-API modules for BakaMusic (qmc2, ence, taglib).",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-all.cjs",
+    "package:platform": "node scripts/package-platform.cjs",
+    "smoke": "node scripts/smoke.cjs",
+    "assemble-manifest": "node scripts/assemble-manifest.cjs"
+  },
+  "devDependencies": {
+    "node-addon-api": "^8.9.0",
+    "node-gyp": "13.0.1",
+    "electron": "43.2.0"
+  }
+}
