@@ -3,7 +3,7 @@
  *
  * Version policy (default: latest):
  *   TAGLIB_VERSION=latest   → GitHub taglib/taglib releases/latest (default)
- *   TAGLIB_VERSION=2.3.1    → pin that release
+ *   TAGLIB_VERSION=<x.y.z>  → pin that release
  *   TAGLIB_SOURCE_URL=...   → override download URL (still needs version for paths)
  *
  * CLI:
