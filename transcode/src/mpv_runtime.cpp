@@ -159,7 +159,7 @@ MpvApi *LoadApi(const std::string &runtimeDirectory, std::string &error) {
     const auto libraryPath = LibraryPath(runtimeDirectory);
     const auto library = OpenLibrary(libraryPath);
     if (!library) {
-        error = "failed to load libmpv from " + libraryPath.u8string();
+        error = "failed to load libmpv from " + libraryPath.string();
         return nullptr;
     }
 
