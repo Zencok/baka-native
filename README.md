@@ -7,6 +7,7 @@
 | `qmc2` | QQ 音乐 QMC2 流解密 |
 | `ence` | CENC / AES-CTR M4A 流解密 |
 | `taglib` | **TagLib（默认 latest）** 统一读写音轨标签 / 歌词 / 封面 |
+| `transcode` | MP4/M4A codec 快速探测与异步 libmpv 转码 |
 
 ## 分发模型（对齐 mpv-libre-runtime）
 
@@ -59,6 +60,7 @@ Actions 会构建五平台、上传 Release，并附带 `native-manifest-v1.json
 qmc2/          binding.gyp + src
 ence/          binding.gyp + src
 taglib/        binding.gyp + src + prepare.cjs
+transcode/     binding.gyp + src（运行时动态加载随包 libmpv）
 scripts/       build-all / package-platform / assemble-manifest / smoke
 .github/workflows/build-release.yml
 ```

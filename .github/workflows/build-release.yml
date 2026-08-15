@@ -5,7 +5,7 @@ permissions: {}
 env:
   NODE_VERSION: "24.15.0"
   ELECTRON_VERSION: "43.4.0"
-  NATIVE_MODULES: "qmc2,ence,taglib"
+  NATIVE_MODULES: "qmc2,ence,taglib,transcode"
   # Always resolve TagLib from GitHub releases/latest unless overridden at dispatch.
   TAGLIB_VERSION: "latest"
 

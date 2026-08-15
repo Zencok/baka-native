@@ -2,7 +2,7 @@
   "name": "baka-native",
   "private": true,
   "version": "1.0.0",
-  "description": "Prebuilt N-API modules for BakaMusic (qmc2, ence, taglib).",
+  "description": "Prebuilt N-API modules for BakaMusic (qmc2, ence, taglib, transcode).",
   "engines": {
     "node": "^24.15.0"
   },

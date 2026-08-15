@@ -3,6 +3,7 @@
  */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
@@ -34,7 +35,7 @@ const platformKey = process.env.NATIVE_PLATFORM_KEY || `${process.platform}-${pr
 const distDir = path.resolve(
     process.env.NATIVE_DIST_DIR || path.join(root, "dist", platformKey),
 );
-const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib")
+const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
@@ -43,7 +44,36 @@ const requiredExports = {
     qmc2: ["decryptEKey", "createDecoder", "decrypt", "destroyDecoder"],
     ence: ["createDecoder", "getInfo", "getHeader", "decrypt", "destroyDecoder"],
     taglib: ["readTags", "writeTags"],
+    transcode: ["probeMp4AudioCodec", "probeAudioCodec", "transcode"],
 };
+
+function mp4Box(type, ...payloads) {
+    const payload = Buffer.concat(payloads);
+    const output = Buffer.alloc(8 + payload.length);
+    output.writeUInt32BE(output.length, 0);
+    output.write(type, 4, 4, "ascii");
+    payload.copy(output, 8);
+    return output;
+}
+
+function createProbeFixture(sampleEntryType) {
+    const sampleEntry = mp4Box(sampleEntryType, Buffer.alloc(28));
+    const stsdHeader = Buffer.alloc(8);
+    stsdHeader.writeUInt32BE(1, 4);
+    return Buffer.concat([
+        mp4Box("ftyp", Buffer.from("M4A "), Buffer.alloc(12)),
+        mp4Box(
+            "moov",
+            mp4Box(
+                "trak",
+                mp4Box(
+                    "mdia",
+                    mp4Box("minf", mp4Box("stbl", mp4Box("stsd", stsdHeader, sampleEntry))),
+                ),
+            ),
+        ),
+    ]);
+}
 
 assert.ok(fs.existsSync(distDir), `dist dir missing: ${distDir}`);
 for (const name of modules) {
@@ -54,6 +84,22 @@ for (const name of modules) {
     assert.equal(typeof binding, "object");
     for (const exportName of requiredExports[name] || []) {
         assert.equal(typeof binding[exportName], "function", `${name}.${exportName}`);
+    }
+    if (name === "transcode") {
+        const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "baka-transcode-smoke-"));
+        try {
+            for (const [sampleEntry, expectedCodec] of [
+                ["mp4a", "aac"],
+                ["fLaC", "flac"],
+                ["ac-4", "ac4"],
+            ]) {
+                const fixturePath = path.join(tempDirectory, `${expectedCodec}.m4a`);
+                fs.writeFileSync(fixturePath, createProbeFixture(sampleEntry));
+                assert.equal(binding.probeMp4AudioCodec(fixturePath), expectedCodec);
+            }
+        } finally {
+            fs.rmSync(tempDirectory, { recursive: true, force: true });
+        }
     }
 }
 

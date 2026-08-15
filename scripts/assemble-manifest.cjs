@@ -19,7 +19,7 @@ const requiredTargets = [
     "linux-x64",
     "linux-arm64",
 ];
-const requiredModules = ["qmc2", "ence", "taglib"];
+const requiredModules = ["qmc2", "ence", "taglib", "transcode"];
 
 function readArg(name, fallback) {
     const prefix = `--${name}=`;
