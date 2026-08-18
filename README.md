@@ -8,6 +8,7 @@
 | `ence` | CENC / AES-CTR M4A 流解密 |
 | `taglib` | **TagLib（默认 latest）** 统一读写音轨标签 / 歌词 / 封面 |
 | `transcode` | MP4/M4A codec 快速探测与异步 libmpv 转码 |
+| `smtc` | Windows System Media Transport Controls；macOS MediaPlayer Now Playing；Linux stub（应用侧使用 JavaScript MPRIS2） |
 
 ## 分发模型（对齐 mpv-libre-runtime）
 
@@ -61,6 +62,7 @@ qmc2/          binding.gyp + src
 ence/          binding.gyp + src
 taglib/        binding.gyp + src + prepare.cjs
 transcode/     binding.gyp + src（运行时动态加载随包 libmpv）
+smtc/          binding.gyp + src（Windows WinRT SMTC、macOS MediaPlayer，Linux stub）
 scripts/       build-all / package-platform / assemble-manifest / smoke
 .github/workflows/build-release.yml
 ```

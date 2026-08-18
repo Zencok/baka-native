@@ -9,7 +9,7 @@ const { execFileSync, execSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const platformKey = `${process.platform}-${process.arch}`;
 const outDir = path.join(root, "dist", platformKey);
-const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode")
+const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode,smtc")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);

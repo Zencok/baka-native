@@ -35,7 +35,7 @@ const platformKey = process.env.NATIVE_PLATFORM_KEY || `${process.platform}-${pr
 const distDir = path.resolve(
     process.env.NATIVE_DIST_DIR || path.join(root, "dist", platformKey),
 );
-const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode")
+const modules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode,smtc")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
@@ -45,6 +45,7 @@ const requiredExports = {
     ence: ["createDecoder", "getInfo", "getHeader", "decrypt", "destroyDecoder"],
     taglib: ["readTags", "writeTags"],
     transcode: ["probeMp4AudioCodec", "probeAudioCodec", "transcode"],
+    smtc: ["isSupported", "initialize", "update", "clear", "dispose"],
 };
 
 function mp4Box(type, ...payloads) {
@@ -99,6 +100,34 @@ for (const name of modules) {
             }
         } finally {
             fs.rmSync(tempDirectory, { recursive: true, force: true });
+        }
+    }
+    if (name === "smtc") {
+        assert.equal(
+            binding.isSupported(),
+            process.platform === "win32" || process.platform === "darwin",
+        );
+        if (process.platform === "darwin") {
+            binding.initialize(Buffer.alloc(0), () => undefined);
+            binding.update({
+                mediaType: "music",
+                title: "BakaMusic native smoke",
+                artist: "BakaMusic",
+                album: "System Media Controls",
+                artwork: "",
+                appMediaId: "native-smoke:darwin",
+                state: "paused",
+                position: 1,
+                duration: 2,
+                playbackRate: 1,
+                volume: 0.5,
+                repeatMode: "queue-repeat",
+                nextEnabled: true,
+                previousEnabled: true,
+                updateMetadata: true,
+            });
+            binding.clear();
+            binding.dispose();
         }
     }
 }

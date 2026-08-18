@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, "..");
 const platformKey = process.env.NATIVE_PLATFORM_KEY || `${process.platform}-${process.arch}`;
 const distDir = path.join(root, "dist", platformKey);
 const releaseDir = path.join(root, "release-assets");
-const requiredModules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode")
+const requiredModules = (process.env.NATIVE_MODULES || "qmc2,ence,taglib,transcode,smtc")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
