@@ -3,8 +3,8 @@ name: Build native prebuilds
 permissions: {}
 
 env:
-  NODE_VERSION: "24.15.0"
-  ELECTRON_VERSION: "43.4.0"
+  NODE_VERSION: "24.19.0"
+  ELECTRON_VERSION: "44.1.1"
   NATIVE_MODULES: "qmc2,ence,taglib,transcode,smtc"
   # Always resolve TagLib from GitHub releases/latest unless overridden at dispatch.
   TAGLIB_VERSION: "latest"
