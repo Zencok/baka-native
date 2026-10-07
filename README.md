@@ -12,7 +12,7 @@
 
 ## 分发模型（对齐 mpv-libre-runtime）
 
-1. 本仓库 CI 按平台矩阵编译（**Electron 43.4.0 headers**）
+1. 本仓库 CI 按平台矩阵编译（**Electron 44.6.0 headers**）
 2. 产出 `baka-native-<platform-arch>.{7z,tar.xz,zip}` + `fragment-*.json`
 3. tag `native-*` 时组装 `native-manifest-v1.json` 并发布 GitHub Release
 4. **主仓只下载并校验产物**，不再在应用 CI 里编 C++/TagLib
@@ -31,7 +31,7 @@ npm run package:platform   # -> release-assets/
 
 依赖：
 
-- Node `24.15.0`+
+- Node `24.19.0`+
 - Python 3.x + 平台 C++ 工具链
 - `taglib` 另需 **CMake**（`prepare.cjs` 默认查询 GitHub **releases/latest**，下载并静态编译）
 
@@ -39,7 +39,7 @@ npm run package:platform   # -> release-assets/
 
 | 变量 | 含义 |
 |------|------|
-| `ELECTRON_VERSION` | 默认 `43.4.0` |
+| `ELECTRON_VERSION` | 默认 `44.6.0` |
 | `CMAKE` | cmake 可执行文件路径 |
 | `TAGLIB_VERSION` | 默认 `latest`；可钉死具体版本号 |
 | `TAGLIB_SOURCE_URL` | 覆盖 TagLib 源码包 URL |
@@ -48,8 +48,8 @@ npm run package:platform   # -> release-assets/
 ## 发布
 
 ```bash
-git tag native-electron-43.4.0-<shortsha>
-git push origin native-electron-43.4.0-<shortsha>
+git tag native-electron-44.6.0-<shortsha>
+git push origin native-electron-44.6.0-<shortsha>
 ```
 
 Actions 会构建五平台、上传 Release，并附带 `native-manifest-v1.json`。  
